@@ -22,10 +22,11 @@ class MultiGadgetRepoTest extends MediaWikiIntegrationTestCase {
 			] )
 		] );
 
-		$this->assertTrue( $repo->getGadget( 'g1' )->isOnByDefault() );
-		$this->assertTrue( $repo->getGadget( 'g2' )->isOnByDefault() );
-		$this->assertFalse( $repo->getGadget( 'g3' )->isOnByDefault() );
+		$this->assertTrue( $repo->getGadgetById( 'g1' )->isOnByDefault() );
+		$this->assertTrue( $repo->getGadgetById( 'g2' )->isOnByDefault() );
+		$this->assertFalse( $repo->getGadgetById( 'g3' )->isOnByDefault() );
+		$this->assertNull( $repo->getGadgetById( 'missing' ) );
 
-		$this->assertCount( 1, $repo->validationWarnings( $repo->getGadget( 'g1' ) ) );
+		$this->assertCount( 1, $repo->validationWarnings( $repo->getGadgetById( 'g1' ) ) );
 	}
 }

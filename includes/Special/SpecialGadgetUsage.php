@@ -20,8 +20,6 @@
 
 namespace MediaWiki\Extension\Gadgets\Special;
 
-use InvalidArgumentException;
-use MediaWiki\Extension\Gadgets\Gadget;
 use MediaWiki\Extension\Gadgets\GadgetRepo;
 use MediaWiki\Html\Html;
 use MediaWiki\Json\FormatJson;
@@ -216,7 +214,7 @@ class SpecialGadgetUsage extends QueryPage {
 			return false;
 		}
 		$gadgetTitle = substr( $data->name, 7 );
-		$gadget = $this->getGadget( $gadgetTitle );
+		$gadget = $this->gadgetRepo->getGadgetById( $gadgetTitle );
 		if ( !$gadget || $gadget->isHidden() ) {
 			// Gadget doesn't exist any more, or can't be turned on
 			return false;
@@ -267,14 +265,6 @@ class SpecialGadgetUsage extends QueryPage {
 			return null;
 		}
 		return $data;
-	}
-
-	private function getGadget( string $gadgetName ): ?Gadget {
-		try {
-			return $this->gadgetRepo->getGadget( $gadgetName );
-		} catch ( InvalidArgumentException ) {
-			return null;
-		}
 	}
 
 	/**

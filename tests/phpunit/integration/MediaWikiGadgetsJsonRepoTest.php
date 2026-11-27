@@ -9,7 +9,7 @@ use MediaWiki\Extension\Gadgets\MediaWikiGadgetsJsonRepo;
  */
 class MediaWikiGadgetsJsonRepoTest extends MediaWikiIntegrationTestCase {
 
-	public function testGetGadget() {
+	public function testGetGadgetById() {
 		$this->editPage( 'MediaWiki:Gadgets/test.json',
 			'{"module":{"pages":["test.js"]}, "settings":{"default":true}}' );
 
@@ -19,9 +19,10 @@ class MediaWikiGadgetsJsonRepoTest extends MediaWikiIntegrationTestCase {
 			$services->getMainWANObjectCache(),
 			$services->getRevisionLookup()
 		);
-		$gadget = $repo->getGadget( 'test' );
+		$gadget = $repo->getGadgetById( 'test' );
 		$this->assertTrue( $gadget->isOnByDefault() );
 		$this->assertArrayEquals( [ "MediaWiki:Gadget-test.js" ], $gadget->getScripts() );
+		$this->assertNull( $repo->getGadgetById( 'missing' ) );
 	}
 
 	public function testGetGadgetIds() {

@@ -22,7 +22,6 @@
 
 namespace MediaWiki\Extension\Gadgets;
 
-use InvalidArgumentException;
 use MediaWiki\Api\ApiMessage;
 use MediaWiki\Api\Hook\ApiParseMakeOutputPageHook;
 use MediaWiki\Context\RequestContext;
@@ -223,9 +222,8 @@ class Hooks implements
 		$conditions = new GadgetLoadConditions( $out );
 
 		foreach ( $ids as $id ) {
-			try {
-				$gadget = $repo->getGadget( $id );
-			} catch ( InvalidArgumentException ) {
+			$gadget = $repo->getGadgetById( $id );
+			if ( !$gadget ) {
 				continue;
 			}
 
@@ -237,11 +235,12 @@ class Hooks implements
 
 					$peers = [];
 					foreach ( $gadget->getPeers() as $peerName ) {
-						try {
-							$peers[] = $repo->getGadget( $peerName );
-						} catch ( InvalidArgumentException ) {
+						$peer = $repo->getGadgetById( $peerName );
+						if ( !$peer ) {
 							// Ignore, warning is emitted on Special:Gadgets
+							continue;
 						}
+						$peers[] = $peer;
 					}
 					// Load peer modules
 					foreach ( $peers as $peer ) {

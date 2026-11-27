@@ -30,8 +30,23 @@ abstract class GadgetRepo {
 	 * @param string $id
 	 * @return Gadget
 	 * @throws InvalidArgumentException For unregistered ID, used by getStructuredList()
+	 * @deprecated since 1.48 in favour of {@link getGadgetById}
 	 */
-	abstract public function getGadget( string $id ): Gadget;
+	public function getGadget( string $id ): Gadget {
+		$gadget = $this->getGadgetById( $id );
+		if ( !$gadget ) {
+			throw new InvalidArgumentException( "No gadget registered for '$id'" );
+		}
+		return $gadget;
+	}
+
+	/**
+	 * Get the Gadget object for a given gadget ID.
+	 *
+	 * @param string $id
+	 * @return ?Gadget Null if the gadget ID is not registered.
+	 */
+	abstract public function getGadgetById( string $id ): ?Gadget;
 
 	/**
 	 * Invalidate any caches based on the provided page (after create, edit, or delete).
@@ -58,9 +73,8 @@ abstract class GadgetRepo {
 	public function getStructuredList(): array {
 		$list = [];
 		foreach ( $this->getGadgetIds() as $id ) {
-			try {
-				$gadget = $this->getGadget( $id );
-			} catch ( InvalidArgumentException ) {
+			$gadget = $this->getGadgetById( $id );
+			if ( !$gadget ) {
 				continue;
 			}
 			$list[$gadget->getSection()][$gadget->getName()] = $gadget;
@@ -99,13 +113,11 @@ abstract class GadgetRepo {
 
 		// Peer gadgets not being styles-only gadgets, or not being defined at all
 		foreach ( $gadget->getPeers() as $peer ) {
-			try {
-				$peerGadget = $this->getGadget( $peer );
-				if ( $peerGadget->getType() !== 'styles' ) {
-					$warnings[] = wfMessage( "gadgets-validate-invalidpeer", $peer );
-				}
-			} catch ( InvalidArgumentException ) {
+			$peerGadget = $this->getGadgetById( $peer );
+			if ( !$peerGadget ) {
 				$warnings[] = wfMessage( "gadgets-validate-nopeer", $peer );
+			} elseif ( $peerGadget->getType() !== 'styles' ) {
+				$warnings[] = wfMessage( "gadgets-validate-invalidpeer", $peer );
 			}
 		}
 

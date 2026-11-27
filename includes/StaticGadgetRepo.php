@@ -2,8 +2,6 @@
 
 namespace MediaWiki\Extension\Gadgets;
 
-use InvalidArgumentException;
-
 /**
  * @internal For use in tests.
  */
@@ -19,10 +17,7 @@ class StaticGadgetRepo extends GadgetRepo {
 		return array_keys( $this->gadgets );
 	}
 
-	public function getGadget( string $id ): Gadget {
-		if ( !array_key_exists( $id, $this->gadgets ) ) {
-			throw new InvalidArgumentException();
-		}
-		return $this->gadgets[$id];
+	public function getGadgetById( string $id ): ?Gadget {
+		return $this->gadgets[$id] ?? null;
 	}
 }

@@ -41,16 +41,15 @@ class MultiGadgetRepo extends GadgetRepo {
 	/**
 	 * @inheritDoc
 	 */
-	public function getGadget( string $id ): Gadget {
+	public function getGadgetById( string $id ): ?Gadget {
 		foreach ( $this->repos as $repo ) {
-			try {
-				return $repo->getGadget( $id );
-			} catch ( InvalidArgumentException ) {
-				// Try next repo
+			$gadget = $repo->getGadgetById( $id );
+			if ( $gadget ) {
+				return $gadget;
 			}
+			// Try next repo
 		}
-
-		throw new InvalidArgumentException( "No gadget registered for '$id'" );
+		return null;
 	}
 
 	/**
@@ -75,12 +74,8 @@ class MultiGadgetRepo extends GadgetRepo {
 
 	private function getRepoForGadget( string $id ): GadgetRepo {
 		foreach ( $this->repos as $repo ) {
-			try {
-				$repo->getGadget( $id );
-				// return repo if it didn't throw
+			if ( $repo->getGadgetById( $id ) ) {
 				return $repo;
-			} catch ( InvalidArgumentException ) {
-				// Try next repo
 			}
 		}
 		throw new InvalidArgumentException( "No repo found for gadget $id" );
@@ -109,15 +104,14 @@ class MultiGadgetRepo extends GadgetRepo {
 	private function isDefinedTwice( string $id ) {
 		$found = 0;
 		foreach ( $this->repos as $repo ) {
-			try {
-				$repo->getGadget( $id );
-				$found++;
-				if ( $found > 1 ) {
-					// found it a second time
-					return true;
-				}
-			} catch ( InvalidArgumentException ) {
-				// Try next repo
+			$gadget = $repo->getGadgetById( $id );
+			if ( !$gadget ) {
+				continue;
+			}
+			$found++;
+			if ( $found > 1 ) {
+				// found it a second time
+				return true;
 			}
 		}
 		return false;

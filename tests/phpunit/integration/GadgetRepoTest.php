@@ -16,6 +16,20 @@ class GadgetRepoTest extends MediaWikiIntegrationTestCase {
 		$this->editPage( 'MediaWiki:Gadget-x.js', '' );
 	}
 
+	public function testDeprecatedGetGadget(): void {
+		$gadget = new Gadget( [ 'name' => 'example' ] );
+		$repo = new StaticGadgetRepo( [ 'example' => $gadget ] );
+
+		$this->assertSame( $gadget, $repo->getGadget( 'example' ) );
+	}
+
+	public function testDeprecatedGetGadgetWithUnknownId(): void {
+		$repo = new StaticGadgetRepo( [] );
+
+		$this->expectException( InvalidArgumentException::class );
+		$repo->getGadget( 'missing' );
+	}
+
 	/**
 	 * @see GadgetTest::testGadgetWarnings
 	 * @dataProvider provideValidationWarnings

@@ -2,7 +2,6 @@
 
 namespace MediaWiki\Extension\Gadgets;
 
-use InvalidArgumentException;
 use MediaWiki\MainConfigNames;
 use MediaWiki\MediaWikiServices;
 use MediaWiki\ResourceLoader as RL;
@@ -28,12 +27,8 @@ class GadgetResourceLoaderModule extends RL\WikiModule {
 		if ( !$this->gadget ) {
 			/** @var GadgetRepo $repo */
 			$repo = MediaWikiServices::getInstance()->getService( 'GadgetsRepo' );
-			try {
-				$this->gadget = $repo->getGadget( $this->id );
-			} catch ( InvalidArgumentException ) {
-				// Fallback to a placeholder object...
-				$this->gadget = Gadget::newEmptyGadget( $this->id );
-			}
+			// Fallback to a placeholder object...
+			$this->gadget = $repo->getGadgetById( $this->id ) ?? Gadget::newEmptyGadget( $this->id );
 		}
 
 		return $this->gadget;

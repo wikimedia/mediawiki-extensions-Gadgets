@@ -127,11 +127,9 @@ class MediaWikiGadgetsJsonRepo extends GadgetRepo {
 	}
 
 	/**
-	 * @param string $id
-	 * @throws InvalidArgumentException
-	 * @return Gadget
+	 * @inheritDoc
 	 */
-	public function getGadget( string $id ): Gadget {
+	public function getGadgetById( string $id ): ?Gadget {
 		$key = $this->getGadgetCacheKey( $id );
 		$gadget = $this->wanCache->getWithSetCallback(
 			$key,
@@ -169,11 +167,7 @@ class MediaWikiGadgetsJsonRepo extends GadgetRepo {
 			]
 		);
 
-		if ( $gadget === null ) {
-			throw new InvalidArgumentException( "Unknown gadget $id" );
-		}
-
-		return new Gadget( $gadget );
+		return $gadget ? new Gadget( $gadget ) : null;
 	}
 
 	/**

@@ -37,11 +37,12 @@ EOT;
 		$gadgets = $repo->fetchStructuredList();
 		$this->assertCount( 6, $gadgets );
 
-		$bar = $repo->getGadget( 'bar' );
+		$bar = $repo->getGadgetById( 'bar' );
 		$this->assertEquals( 'keep-section1', $bar->toArray()['section'] );
 
-		$this->assertEquals( [ 'MediaWiki:Gadget-g1.js' ], $repo->getGadget( 'g1' )->getScripts() );
-		$this->assertEquals( [ 'MediaWiki:Gadget-g2.js' ], $repo->getGadget( 'g2' )->getScripts() );
+		$this->assertEquals( [ 'MediaWiki:Gadget-g1.js' ], $repo->getGadgetById( 'g1' )->getScripts() );
+		$this->assertEquals( [ 'MediaWiki:Gadget-g2.js' ], $repo->getGadgetById( 'g2' )->getScripts() );
+		$this->assertNull( $repo->getGadgetById( 'missing' ) );
 	}
 
 	public function testCacheInvalidationOnSave() {
@@ -55,7 +56,7 @@ EOT;
 
 		$this->editPage( 'MediaWiki:Gadgets-definition', '* X1[default]|foo.js' );
 		$this->assertEquals( [ 'X1' ], $repo->getGadgetIds() );
-		$this->assertTrue( $repo->getGadget( 'X1' )->isOnByDefault() );
+		$this->assertTrue( $repo->getGadgetById( 'X1' )->isOnByDefault() );
 
 		$this->editPage( 'MediaWiki:Gadgets-definition', "* X1[default]|foo.js\n" .
 			"* X2[default]|foo.css" );
@@ -64,7 +65,7 @@ EOT;
 		// Disable X1 by default
 		$this->editPage( 'MediaWiki:Gadgets-definition', "* X1|foo.js\n" .
 			"* X2[default]|foo.css" );
-		$this->assertFalse( $repo->getGadget( 'X1' )->isOnByDefault() );
+		$this->assertFalse( $repo->getGadgetById( 'X1' )->isOnByDefault() );
 
 		$this->deletePage( $services->getWikiPageFactory()->newFromTitle(
 			Title::makeTitle( NS_MEDIAWIKI, 'Gadgets-definition' ) ) );

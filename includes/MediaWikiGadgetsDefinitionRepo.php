@@ -20,7 +20,6 @@
 
 namespace MediaWiki\Extension\Gadgets;
 
-use InvalidArgumentException;
 use MediaWiki\Content\TextContent;
 use MediaWiki\Linker\LinkTarget;
 use MediaWiki\MediaWikiServices;
@@ -48,15 +47,13 @@ class MediaWikiGadgetsDefinitionRepo extends GadgetRepo {
 
 	/**
 	 * @param string $id
-	 * @throws InvalidArgumentException
-	 * @return Gadget
+	 * @return ?Gadget
 	 */
-	public function getGadget( string $id ): Gadget {
+	public function getGadgetById( string $id ): ?Gadget {
 		$gadgets = $this->loadGadgets();
 		if ( !isset( $gadgets[$id] ) ) {
-			throw new InvalidArgumentException( "No gadget registered for '$id'" );
+			return null;
 		}
-
 		return new Gadget( $gadgets[$id] );
 	}
 

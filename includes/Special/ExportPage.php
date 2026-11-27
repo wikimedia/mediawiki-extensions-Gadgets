@@ -2,7 +2,6 @@
 
 namespace MediaWiki\Extension\Gadgets\Special;
 
-use InvalidArgumentException;
 use MediaWiki\Exception\ErrorPageError;
 use MediaWiki\Extension\Gadgets\GadgetRepo;
 use MediaWiki\HTMLForm\HTMLForm;
@@ -30,9 +29,8 @@ class ExportPage extends ActionPage {
 		$gadget = $params[0];
 
 		$output = $this->specialPage->getOutput();
-		try {
-			$g = $this->gadgetRepo->getGadget( $gadget );
-		} catch ( InvalidArgumentException ) {
+		$g = $this->gadgetRepo->getGadgetById( $gadget );
+		if ( !$g ) {
 			$output->showErrorPage( 'error', 'gadgets-not-found', [ $gadget ] );
 			return;
 		}
