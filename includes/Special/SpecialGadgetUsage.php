@@ -21,6 +21,7 @@
 namespace MediaWiki\Extension\Gadgets\Special;
 
 use InvalidArgumentException;
+use MediaWiki\Extension\Gadgets\Gadget;
 use MediaWiki\Extension\Gadgets\GadgetRepo;
 use MediaWiki\Html\Html;
 use MediaWiki\Json\FormatJson;
@@ -215,9 +216,9 @@ class SpecialGadgetUsage extends QueryPage {
 			return false;
 		}
 		$gadgetTitle = substr( $data->name, 7 );
-		$isDefault = $this->isGadgetDefault( $gadgetTitle );
-		if ( $isDefault === null ) {
-			// Gadget doesn't exist any more
+		$gadget = $this->getGadget( $gadgetTitle );
+		if ( !$gadget || $gadget->isHidden() ) {
+			// Gadget doesn't exist any more, or can't be turned on
 			return false;
 		}
 		if ( $gadgetTitle ) {
@@ -231,7 +232,7 @@ class SpecialGadgetUsage extends QueryPage {
 			$html .= Html::rawElement( 'td', [], $link );
 
 			// "Number of users" column
-			if ( $isDefault ) {
+			if ( $gadget->isOnByDefault() ) {
 				$attrs = [ 'data-sort-value' => self::DEFAULT_SORT_VALUE - $data->off ];
 				$html .= Html::element( 'td', $attrs,
 					$this->msg( 'gadgetusage-default-optouts' )->numParams( $data->off )->text() );
@@ -240,7 +241,7 @@ class SpecialGadgetUsage extends QueryPage {
 			}
 
 			// "Active users" column
-			if ( $isDefault ) {
+			if ( $gadget->isOnByDefault() ) {
 				$attrs = [ 'data-sort-value' => self::DEFAULT_SORT_VALUE - $data->activeOff ];
 				$html .= Html::element( 'td', $attrs,
 					$this->msg( 'gadgetusage-default-optouts' )->numParams( $data->activeOff )->text() );
@@ -268,14 +269,9 @@ class SpecialGadgetUsage extends QueryPage {
 		return $data;
 	}
 
-	/**
-	 * @param string $gadgetName
-	 * @return bool|null Whether the gadget is default. Null if gadget doesn't exist.
-	 */
-	private function isGadgetDefault( string $gadgetName ): ?bool {
+	private function getGadget( string $gadgetName ): ?Gadget {
 		try {
-			$gadget = $this->gadgetRepo->getGadget( $gadgetName );
-			return $gadget->isOnByDefault();
+			return $this->gadgetRepo->getGadget( $gadgetName );
 		} catch ( InvalidArgumentException ) {
 			return null;
 		}
