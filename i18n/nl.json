@@ -26,7 +26,7 @@
 	"gadgetusage-gadget": "Gadget",
 	"gadgetusage-usercount": "Aantal gebruikers",
 	"gadgetusage-noresults": "Geen gadgets gevonden.",
-	"gadgetusage-intro": "Deze tabel geeft het aantal van de gebruikers weer die op deze wiki een bepaalde gadget geactiveerd hebben. Een actieve gebruiker is iemand die in de afgelopen {{PLURAL:$1|dag|$1 dagen}} een bewerking heeft gemaakt. Niet opgenomen in deze lijst zijn statistieken voor gadgets die standaard voor iedereen zijn ingeschakeld. Ook kunnen er gadgets in de lijst staan die niet langer beschikbaar zijn.",
+	"gadgetusage-intro": "Deze tabel geeft het aantal van de gebruikers weer die op deze wiki een bepaalde gadget geactiveerd hebben. Voor standaardgadgets geeft de tabel het aantal gebruikers weer dat deze heeft uitgeschakeld. Een actieve gebruiker is iemand die in de afgelopen {{PLURAL:$1|dag|$1 dagen}} een bewerking heeft gemaakt.",
 	"gadgetusage-activeusers": "Actieve gebruikers",
 	"gadgets-title": "Gadgets",
 	"gadgets-pagetext": "Hieronder staan de speciale toebehoren (''gadgets'') die gebruikers via hun [[Special:Preferences#mw-prefsection-gadgets|voorkeuren]] kunnen inschakelen, zoals vastgelegd in de [[MediaWiki:Gadgets-definition|definities]].\nIn dit overzicht kunt u voor elke gadget eenvoudig de systeembericht-pagina vinden met de beschrijving en de programmacode ervan.",
