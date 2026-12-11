@@ -2,7 +2,6 @@
 
 namespace MediaWiki\Extension\Gadgets;
 
-use InvalidArgumentException;
 use MediaWiki\Extension\Gadgets\Content\GadgetDefinitionContent;
 use MediaWiki\Linker\LinkTarget;
 use MediaWiki\Revision\RevisionLookup;
@@ -82,9 +81,10 @@ class MediaWikiGadgetsJsonRepo extends GadgetRepo {
 	 * @inheritDoc
 	 */
 	public function handlePageUpdate( LinkTarget $target ): void {
-		if ( $this->isGadgetDefinitionTitle( $target ) ) {
+		$gadgetId = self::getGadgetId( $target->getText() );
+		if ( $gadgetId !== null ) {
 			$this->purgeGadgetIdsList();
-			$this->purgeGadgetEntry( self::getGadgetId( $target->getText() ) );
+			$this->purgeGadgetEntry( $gadgetId );
 		}
 	}
 
@@ -97,26 +97,17 @@ class MediaWikiGadgetsJsonRepo extends GadgetRepo {
 
 	/**
 	 * @param string $title Gadget definition page title
-	 * @return string Gadget ID
+	 * @return ?string Gadget ID, or null if not a gadget definition page
 	 */
-	private static function getGadgetId( string $title ): string {
+	private static function getGadgetId( string $title ): ?string {
 		if ( !str_starts_with( $title, self::DEF_PREFIX ) || !str_ends_with( $title, self::DEF_SUFFIX ) ) {
-			throw new InvalidArgumentException( 'Invalid definition page title' );
+			return null;
 		}
 		return substr( $title, strlen( self::DEF_PREFIX ), -strlen( self::DEF_SUFFIX ) );
 	}
 
 	public static function isGadgetDefinitionTitle( LinkTarget $target ): bool {
-		if ( !$target->inNamespace( NS_MEDIAWIKI ) ) {
-			return false;
-		}
-		$title = $target->getText();
-		try {
-			self::getGadgetId( $title );
-			return true;
-		} catch ( InvalidArgumentException ) {
-			return false;
-		}
+		return $target->inNamespace( NS_MEDIAWIKI ) && self::getGadgetId( $target->getText() ) !== null;
 	}
 
 	/**
