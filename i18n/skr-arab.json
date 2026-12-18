@@ -54,7 +54,7 @@
 	"gadgets-validate-invalidpeer": "ہم مرتبہ گیجٹ \"$1\" نظر انداز کیتا ویندا ہے، کیوں جو ایہ صرف سٹائل گیجٹ کائنی۔",
 	"gadgets-validate-invalidactions": "اڳلا {{PLURAL:$2|عمل|اعمال}} پچھاݨیا کائنی ویندا: $1",
 	"gadgets-validate-invalidcontentmodels": "اڳلا مواد {{PLURAL:$2|نمونہ موجود کائنی|نمونے موجود کائنی}}: $1",
-	"gadgets-validate-invalidnamespaces": "اڳلا ناں جاہ {{PLURAL:$2|نمبر موجود کائنی|نمبر موجود کائنی}}: $1",
+	"gadgets-validate-invalidnamespaces": "اڳلا ناں جاہ {{PLURAL:$2|نمبر}} موجود کائنی: $1",
 	"gadgets-validate-invalidskins": "اڳلی {{PLURAL:$2|جلد موجود کائنی|جلداں موجود کائنی}}: $1",
 	"gadgets-validate-invalidrights": "اڳلا {{PLURAL:$2|حق موجود کائنی|حقوق موجود کائنی}}: $1",
 	"gadgets-validate-invalidtitle": "ورقہ عنوان \"$1\" غلط ہے",

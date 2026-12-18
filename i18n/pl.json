@@ -25,7 +25,7 @@
 	"gadgetusage-gadget": "Gadżet",
 	"gadgetusage-usercount": "Liczba użytkowników",
 	"gadgetusage-noresults": "Nie znaleziono gadżetów.",
-	"gadgetusage-intro": "Ten wykaz przedstawia liczbę użytkowników, którzy aktywowali poszczególne gadżety w tej wiki. W przypadku gadżetów domyślnych, pokazywana jest liczba użytkowników, którzy je wyłączyli. Użytkownik aktywny to taki, który wykonał edycję w ciągu {{PLURAL:$1|ostatniego dnia|ostatnich $1 dni}}.",
+	"gadgetusage-intro": "Ten wykaz przedstawia liczbę użytkowników, którzy aktywowali poszczególne gadżety w tej wiki. W przypadku gadżetów domyślnych pokazywana jest liczba użytkowników, którzy je wyłączyli. Użytkownik aktywny to taki, który wykonał edycję w ciągu {{PLURAL:$1|ostatniego dnia|ostatnich $1 dni}}.",
 	"gadgetusage-activeusers": "Użytkownicy aktywni",
 	"gadgetusage-default-optouts": "Domyślny ($1 go wyłączyło)",
 	"gadgets-title": "Gadżety",
