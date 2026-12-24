@@ -1,0 +1,29 @@
+{
+	"@metadata": {
+		"authors": [
+			"Tauqeerkhansurani"
+		]
+	},
+	"apihelp-query+gadgetcategories-summary": "گیجٹ حصیاں دی فہرست واپس کریندے۔",
+	"apihelp-query+gadgetcategories-param-prop": "کہڑی گیجٹ حصہ معلومات گھنݨی ہے:",
+	"apihelp-query+gadgetcategories-paramvalue-prop-name": "اندرونی حصہ ناں۔",
+	"apihelp-query+gadgetcategories-paramvalue-prop-title": "حصہ عنوان۔",
+	"apihelp-query+gadgetcategories-paramvalue-prop-members": "حصے وچ گیجٹاں دی تعداد۔",
+	"apihelp-query+gadgetcategories-param-names": "گھنݨ آلے حصیاں دے ناں۔",
+	"apihelp-query+gadgetcategories-example-1": "موجودہ گیجٹ حصیاں دی فہرست گھنو",
+	"apihelp-query+gadgetcategories-example-2": "\"foo\" تے \"bar\" ناں آلے حصیاں بارے ساری معلومات گھنو",
+	"apihelp-query+gadgets-summary": "ایں وکی تے ورتے ڳئے گیجٹاں دی فہرست واپس کریندے۔",
+	"apihelp-query+gadgets-param-prop": "کہڑی گیجٹ معلومات گھنݨی ہے:",
+	"apihelp-query+gadgets-paramvalue-prop-id": "اندرونی گیجٹ شناخت۔",
+	"apihelp-query+gadgets-paramvalue-prop-metadata": "گیجٹ میٹا ڈیٹا۔",
+	"apihelp-query+gadgets-paramvalue-prop-desc": "گیجٹ تفصیل HTML وچ بدلی ڳئی (سست تھی سڳدے، صرف اوں ویلھے ورتو جݙاں واقعی درکار ہووے)۔",
+	"apihelp-query+gadgets-param-categories": "کہڑے زمراں توں گیجٹ گھنݨے ہن۔",
+	"apihelp-query+gadgets-param-ids": "گھنݨ آلے گیجٹاں دیاں شناختاں۔",
+	"apihelp-query+gadgets-param-allowedonly": "صرف او گیجٹ درج کرو جیہڑے موجودہ صارف کیتے اجازت آلے ہن۔",
+	"apihelp-query+gadgets-param-enabledonly": "صرف او گیجٹ درج کرو جیہڑے موجودہ صارف فعال کیتے ہن۔",
+	"apihelp-query+gadgets-example-1": "گیجٹاں دی فہرست انہاں دیاں تفصیلاں نال گھنو",
+	"apihelp-query+gadgets-example-2": "گیجٹاں دی فہرست ساریاں ممکنہ خصوصیات نال گھنو",
+	"apihelp-query+gadgets-example-3": "زمرہ \"foo\" نال تعلق رکھݨ آلے گیجٹاں دی فہرست گھنو",
+	"apihelp-query+gadgets-example-4": "گیجٹ \"foo\" تے \"bar\" بارے معلومات گھنو",
+	"apihelp-query+gadgets-example-5": "موجودہ صارف فعال کیتے گیجٹاں دی فہرست گھنو"
+}
