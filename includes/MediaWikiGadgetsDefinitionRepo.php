@@ -116,17 +116,15 @@ class MediaWikiGadgetsDefinitionRepo extends GadgetRepo {
 				// Use jitter to avoid memcached/lockTSE stampede (T203786)
 				mt_rand( 60, 70 ),
 				function () use ( $key ) {
-					return $this->wanCache->getWithSetCallback(
-						$key,
-						WANObjectCache::TTL_DAY,
-						$this->fetchStructuredList( ... ),
-						[
-							// Bump when changing the listFromDefinition() parser
-							'version' => 2,
-							// Avoid database stampede
-							'lockTSE' => 300,
-						 ]
-					);
+					return $this->wanCache->buildGetWithSetCallback()
+						->rawKey( $key )
+						->keepForADay()
+						// Bump when changing the listFromDefinition() parser
+						->valueVersion( 2 )
+						// Avoid database stampede
+						->allowStale( 300 )
+						->callback( $this->fetchStructuredList( ... ) )
+						->fetch();
 				}
 			);
 		}

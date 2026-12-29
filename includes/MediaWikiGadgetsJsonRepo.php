@@ -35,37 +35,35 @@ class MediaWikiGadgetsJsonRepo extends GadgetRepo {
 	 * @return string[]
 	 */
 	public function getGadgetIds(): array {
-		$key = $this->getGadgetIdsKey();
-
 		$fname = __METHOD__;
 		$dbr = $this->dbProvider->getReplicaDatabase();
-		$titles = $this->wanCache->getWithSetCallback(
-			$key,
-			WANObjectCache::TTL_DAY,
-			static function () use ( $fname, $dbr ) {
-				return $dbr->newSelectQueryBuilder()
-					->select( 'page_title' )
-					->from( 'page' )
-					->where( [
-						'page_namespace' => NS_MEDIAWIKI,
-						'page_content_model' => 'GadgetDefinition',
-						$dbr->expr(
-							'page_title',
-							IExpression::LIKE,
-							new LikeValue( self::DEF_PREFIX, $dbr->anyString(), self::DEF_SUFFIX )
-						)
-					] )
-					->caller( $fname )
-					->fetchFieldValues();
-			},
-			[
-				// Bump when changing the database query
-				'version' => 2,
-				'checkKeys' => [ $key ],
-				'pcTTL' => WANObjectCache::TTL_PROC_LONG,
-				'lockTSE' => 30
-			]
-		);
+		$callback = static function () use ( $fname, $dbr ) {
+			return $dbr->newSelectQueryBuilder()
+				->select( 'page_title' )
+				->from( 'page' )
+				->where( [
+					'page_namespace' => NS_MEDIAWIKI,
+					'page_content_model' => 'GadgetDefinition',
+					$dbr->expr(
+						'page_title',
+						IExpression::LIKE,
+						new LikeValue( self::DEF_PREFIX, $dbr->anyString(), self::DEF_SUFFIX )
+					)
+				] )
+				->caller( $fname )
+				->fetchFieldValues();
+		};
+
+		$titles = $this->wanCache->buildGetWithSetCallback()
+			->key( 'gadgets-jsonrepo-ids' )
+			->keepForADay()
+			// Bump when changing the database query
+			->valueVersion( 2 )
+			->invalidatedByKey( 'gadgets-jsonrepo-ids' )
+			->longProcessCache()
+			->allowStale( 30 )
+			->callback( $callback )
+			->fetch();
 
 		$ids = [];
 		foreach ( $titles as $title ) {
@@ -92,7 +90,7 @@ class MediaWikiGadgetsJsonRepo extends GadgetRepo {
 	 * Purge the list of gadget ids when a page is deleted or if a new page is created
 	 */
 	public function purgeGadgetIdsList(): void {
-		$this->wanCache->touchCheckKey( $this->getGadgetIdsKey() );
+		$this->wanCache->touchCheckKey( $this->wanCache->makeKey( 'gadgets-jsonrepo-ids' ) );
 	}
 
 	/**
@@ -121,42 +119,41 @@ class MediaWikiGadgetsJsonRepo extends GadgetRepo {
 	 * @inheritDoc
 	 */
 	public function getGadgetById( string $id ): ?Gadget {
-		$key = $this->getGadgetCacheKey( $id );
-		$gadget = $this->wanCache->getWithSetCallback(
-			$key,
-			WANObjectCache::TTL_DAY,
-			function ( $old, &$ttl ) use ( $id ) {
-				$title = $this->getGadgetDefinitionTitle( $id );
-				if ( !$title ) {
-					$ttl = WANObjectCache::TTL_UNCACHEABLE;
-					return null;
-				}
+		$callback = function ( $old, &$ttl ) use ( $id ) {
+			$title = $this->getGadgetDefinitionTitle( $id );
+			if ( !$title ) {
+				$ttl = WANObjectCache::TTL_UNCACHEABLE;
+				return null;
+			}
 
-				$revRecord = $this->revLookup->getRevisionByTitle( $title );
-				if ( !$revRecord ) {
-					$ttl = WANObjectCache::TTL_UNCACHEABLE;
-					return null;
-				}
+			$revRecord = $this->revLookup->getRevisionByTitle( $title );
+			if ( !$revRecord ) {
+				$ttl = WANObjectCache::TTL_UNCACHEABLE;
+				return null;
+			}
 
-				$content = $revRecord->getContent( SlotRecord::MAIN );
-				if ( !$content instanceof GadgetDefinitionContent ) {
-					// Uhm...
-					$ttl = WANObjectCache::TTL_UNCACHEABLE;
-					return null;
-				}
+			$content = $revRecord->getContent( SlotRecord::MAIN );
+			if ( !$content instanceof GadgetDefinitionContent ) {
+				// Uhm...
+				$ttl = WANObjectCache::TTL_UNCACHEABLE;
+				return null;
+			}
 
-				$handler = $content->getContentHandler();
-				'@phan-var \MediaWiki\Extension\Gadgets\Content\GadgetDefinitionContentHandler $handler';
-				$data = ArrayUtils::arrayPlus2d( $content->getAssocArray(), $handler->getDefaultMetadata() );
-				return Gadget::serializeDefinition( $id, $data );
-			},
-			[
-				'checkKeys' => [ $key ],
-				'pcTTL' => WANObjectCache::TTL_PROC_SHORT,
-				'lockTSE' => 30,
-				'version' => 2,
-			]
-		);
+			$handler = $content->getContentHandler();
+			'@phan-var \MediaWiki\Extension\Gadgets\Content\GadgetDefinitionContentHandler $handler';
+			$data = ArrayUtils::arrayPlus2d( $content->getAssocArray(), $handler->getDefaultMetadata() );
+			return Gadget::serializeDefinition( $id, $data );
+		};
+
+		$gadget = $this->wanCache->buildGetWithSetCallback()
+			->key( 'gadgets-object', $id, Gadget::GADGET_CLASS_VERSION )
+			->keepForADay()
+			->invalidatedByKey( 'gadgets-object', $id, Gadget::GADGET_CLASS_VERSION )
+			->shortProcessCache()
+			->allowStale( 30 )
+			->valueVersion( 2 )
+			->callback( $callback )
+			->fetch();
 
 		return $gadget ? new Gadget( $gadget ) : null;
 	}
@@ -167,21 +164,8 @@ class MediaWikiGadgetsJsonRepo extends GadgetRepo {
 	 * @param string $id
 	 */
 	public function purgeGadgetEntry( $id ) {
-		$this->wanCache->touchCheckKey( $this->getGadgetCacheKey( $id ) );
-	}
-
-	/**
-	 * @return string
-	 */
-	private function getGadgetIdsKey() {
-		return $this->wanCache->makeKey( 'gadgets-jsonrepo-ids' );
-	}
-
-	/**
-	 * @param string $id
-	 * @return string
-	 */
-	private function getGadgetCacheKey( $id ) {
-		return $this->wanCache->makeKey( 'gadgets-object', $id, Gadget::GADGET_CLASS_VERSION );
+		$this->wanCache->touchCheckKey(
+			$this->wanCache->makeKey( 'gadgets-object', $id, Gadget::GADGET_CLASS_VERSION )
+		);
 	}
 }
