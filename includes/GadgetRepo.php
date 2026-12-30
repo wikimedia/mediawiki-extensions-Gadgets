@@ -3,9 +3,9 @@
 namespace MediaWiki\Extension\Gadgets;
 
 use InvalidArgumentException;
-use MediaWiki\Linker\LinkTarget;
 use MediaWiki\MediaWikiServices;
 use MediaWiki\Message\Message;
+use MediaWiki\Title\LinkTarget;
 use MediaWiki\Title\Title;
 use Wikimedia\Message\ListType;
 

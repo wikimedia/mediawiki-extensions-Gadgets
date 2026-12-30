@@ -21,7 +21,7 @@
 namespace MediaWiki\Extension\Gadgets;
 
 use InvalidArgumentException;
-use MediaWiki\Linker\LinkTarget;
+use MediaWiki\Title\LinkTarget;
 use MediaWiki\Title\Title;
 
 /**

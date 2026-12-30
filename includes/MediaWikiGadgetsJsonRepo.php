@@ -3,9 +3,9 @@
 namespace MediaWiki\Extension\Gadgets;
 
 use MediaWiki\Extension\Gadgets\Content\GadgetDefinitionContent;
-use MediaWiki\Linker\LinkTarget;
 use MediaWiki\Revision\RevisionLookup;
 use MediaWiki\Revision\SlotRecord;
+use MediaWiki\Title\LinkTarget;
 use MediaWiki\Title\Title;
 use Wikimedia\ArrayUtils\ArrayUtils;
 use Wikimedia\ObjectCache\WANObjectCache;
